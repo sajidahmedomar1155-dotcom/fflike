@@ -162,7 +162,7 @@ def make_request(encrypt, region, token):
 
 @app.route('/like', methods=['GET'])
 def handle_requests():
-    global used_count  # ✅ fix added
+    global used_count
 
     # ✅ API key check
     api_key = request.args.get("key")
@@ -184,7 +184,7 @@ def handle_requests():
 
     try:
         def process_request():
-            global used_count  # ✅ fix added again (for nested function)
+            global used_count
 
             tokens = load_tokens(region)
             if not tokens:
@@ -193,7 +193,11 @@ def handle_requests():
             encrypted_uid = enc(uid)
             if encrypted_uid is None:
                 raise Exception("Encryption of UID failed.")
-           
+
+            # ✅ Fixed: fetch initial player info before sending likes
+            before = make_request(encrypted_uid, region, token)
+            if before is None:
+                raise Exception("Failed to get initial info.")
             before_like = before.AccountInfo.Likes
 
             if region == "IND":
@@ -248,7 +252,7 @@ def handle_requests():
 # 🆕 /remain endpoint
 @app.route('/remain', methods=['GET'])
 def remain_info():
-    global used_count  # ✅ fix added
+    global used_count
 
     remaining = max(daily_limit - used_count, 0)
     data = {
