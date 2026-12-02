@@ -193,9 +193,7 @@ def handle_requests():
             encrypted_uid = enc(uid)
             if encrypted_uid is None:
                 raise Exception("Encryption of UID failed.")
-            before = make_request(encrypted_uid, region, token)
-            if before is None:
-                raise Exception("Failed to get initial info.")
+           
             before_like = before.AccountInfo.Likes
 
             if region == "IND":
