@@ -194,11 +194,8 @@ def handle_requests():
             if encrypted_uid is None:
                 raise Exception("Encryption of UID failed.")
 
-            # ✅ Fixed: fetch initial player info before sending likes
             before = make_request(encrypted_uid, region, token)
-            if before is None:
-                raise Exception("Failed to get initial info.")
-            before_like = before.AccountInfo.Likes
+            before_like = before.AccountInfo.Likes if before else 0
 
             if region == "IND":
                 url = "https://client.ind.freefiremobile.com/LikeProfile"
@@ -213,7 +210,7 @@ def handle_requests():
             if after is None:
                 raise Exception("Failed to get final info.")
             after_like = after.AccountInfo.Likes
-            like_given = after_like - before_like
+            like_given = max(after_like - before_like, 0) if before else 0
             status = 1 if like_given > 0 else 2
 
             # ✅ Count only when successful (status == 1)
