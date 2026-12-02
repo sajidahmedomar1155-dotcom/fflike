@@ -207,10 +207,8 @@ def handle_requests():
             asyncio.run(send_multiple_requests(uid, region, url))
 
             after = make_request(encrypted_uid, region, token)
-            if after is None:
-                raise Exception("Failed to get final info.")
-            after_like = after.AccountInfo.Likes
-            like_given = max(after_like - before_like, 0) if before else 0
+            after_like = after.AccountInfo.Likes if after else before_like
+            like_given = max(after_like - before_like, 0) if (before and after) else 0
             status = 1 if like_given > 0 else 2
 
             # ✅ Count only when successful (status == 1)
@@ -219,14 +217,31 @@ def handle_requests():
 
             remaining = max(daily_limit - used_count, 0)
 
+            nickname = (
+                after.AccountInfo.PlayerNickname if after
+                else (before.AccountInfo.PlayerNickname if before else "")
+            )
+            level = (
+                after.AccountInfo.Levels if after
+                else (before.AccountInfo.Levels if before else 0)
+            )
+            player_region = (
+                after.AccountInfo.PlayerRegion if after
+                else (before.AccountInfo.PlayerRegion if before else region)
+            )
+            player_uid = (
+                after.AccountInfo.UID if after
+                else (before.AccountInfo.UID if before else int(uid))
+            )
+
             result = OrderedDict([
                 ("LikesGivenByAPI", like_given),
                 ("LikesafterCommand", after_like),
                 ("LikesbeforeCommand", before_like),
-                ("PlayerNickname", after.AccountInfo.PlayerNickname),
-                ("Level", after.AccountInfo.Levels),
-                ("Region", after.AccountInfo.PlayerRegion),
-                ("UID", after.AccountInfo.UID),
+                ("PlayerNickname", nickname),
+                ("Level", level),
+                ("Region", player_region),
+                ("UID", player_uid),
                 ("status", status),
                 ("daily_limit", daily_limit),
                 ("used", used_count),
